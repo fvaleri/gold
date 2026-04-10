@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calcolatore Oro</title>
+    <style>
+        /* --- Customizable variables --- */
+        :root {
+            --bg: #f7f7f8;
+            --card-bg: #ffffff;
+            --accent: #b8860b;
+            --accent-light: #f5e6c8;
+            --text: #1a1a1a;
+            --text-muted: #666;
+            --border: #e0e0e0;
+            --red: #c0392b;
+            --radius: 10px;
+            --shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: var(--font);
+            background: var(--bg);
+            color: var(--text);
+            padding: 24px 16px;
+            max-width: 520px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 1.4rem;
+            font-weight: 700;
+            margin-bottom: 24px;
+            color: var(--accent);
+        }
+
+        /* --- Card --- */
+        .card {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 20px;
+            margin-bottom: 16px;
+        }
+
+        .card h2 {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+            color: var(--text-muted);
+            margin-bottom: 16px;
+        }
+
+        /* --- Input fields --- */
+        .field {
+            margin-bottom: 14px;
+        }
+
+        .field:last-child {
+            margin-bottom: 0;
+        }
+
+        .field label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 4px;
+            color: var(--text-muted);
+        }
+
+        .field input {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1.5px solid var(--border);
+            border-radius: 6px;
+            font-size: 1rem;
+            font-family: var(--font);
+            transition: border-color 0.2s;
+            outline: none;
+        }
+
+        .field input:focus, .field select:focus {
+            border-color: var(--accent);
+        }
+
+        .field select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1.5px solid var(--border);
+            border-radius: 6px;
+            font-size: 1rem;
+            font-family: var(--font);
+            background: var(--card-bg);
+            color: var(--text);
+            transition: border-color 0.2s;
+            outline: none;
+            cursor: pointer;
+        }
+
+        /* --- Result rows --- */
+        .result-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            padding: 10px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .result-row:last-child { border-bottom: none; }
+
+        .result-label {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .result-value {
+            font-size: 1.1rem;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .result-detail {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            font-weight: 400;
+        }
+
+        .result-row.highlight .result-value {
+            color: var(--accent);
+            font-size: 1.2rem;
+        }
+
+        .result-row.loss .result-value {
+            color: var(--red);
+        }
+
+        /* --- Notes section --- */
+        .notes {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 20px;
+            margin-top: 16px;
+        }
+
+        .notes h2 {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+            color: var(--text-muted);
+            margin-bottom: 12px;
+        }
+
+        .notes ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .notes li {
+            font-size: 0.85rem;
+            color: var(--text);
+            padding: 8px 0;
+            border-bottom: 1px solid var(--border);
+            line-height: 1.5;
+        }
+
+        .notes li:last-child { border-bottom: none; }
+
+        .notes a {
+            color: var(--accent);
+            text-decoration: none;
+        }
+
+        .notes a:hover { text-decoration: underline; }
+
+        .notes code {
+            background: var(--bg);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+        }
+
+        /* --- Footer --- */
+        .footer {
+            text-align: center;
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            margin-top: 20px;
+            opacity: 0.6;
+        }
+
+        .footer a {
+            color: var(--text-muted);
+            text-decoration: none;
+        }
+
+        .footer a:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+
+    <h1>Calcolatore Oro</h1>
+
+    <!-- =======================================
+         INPUT SECTION
+         ======================================= -->
+    <div class="card">
+        <h2>Parametri</h2>
+
+        <!-- 24 karat gold quote (EUR/g) -->
+        <div class="field">
+            <label for="quote24">Quotazione 24 kt (EUR/g)</label>
+            <input type="text" id="quote24" inputmode="decimal" placeholder="es. 100,00">
+        </div>
+
+        <!-- Karat -->
+        <div class="field">
+            <label for="karat">Caratura</label>
+            <select id="karat">
+                <option value="24">24 kt</option>
+                <option value="22">22 kt</option>
+                <option value="18" selected>18 kt</option>
+                <option value="14">14 kt</option>
+                <option value="9">9 kt</option>
+            </select>
+        </div>
+
+        <!-- Total weight in grams -->
+        <div class="field">
+            <label for="totalG">Peso totale (g)</label>
+            <input type="text" id="totalG" inputmode="decimal" placeholder="es. 100,00">
+        </div>
+
+        <!-- Total offer (total paid by the gold buyer) -->
+        <div class="field">
+            <label for="payout">Offerta totale (EUR)</label>
+            <input type="text" id="payout" inputmode="decimal" placeholder="es. 10000,00">
+        </div>
+    </div>
+
+    <!-- =======================================
+         RESULTS SECTION
+         ======================================= -->
+    <div class="card" id="results">
+        <h2>Risultati</h2>
+
+        <div class="result-row">
+            <span class="result-label">Valore grammo</span>
+            <span class="result-value" id="valG"></span>
+        </div>
+
+        <div class="result-row highlight">
+            <span class="result-label">Offerta grammo</span>
+            <span class="result-value" id="offerG"></span>
+        </div>
+
+        <div class="result-row highlight">
+            <span class="result-label">Commissione</span>
+            <span class="result-value" id="commission"></span>
+        </div>
+
+        <div class="result-row">
+            <span class="result-label">Valore totale</span>
+            <span class="result-value" id="real"></span>
+        </div>
+
+        <div class="result-row loss">
+            <span class="result-label">Perdita commissione</span>
+            <span class="result-value" id="loss"></span>
+        </div>
+    </div>
+
+    <!-- =======================================
+         USEFUL NOTES
+         ======================================= -->
+    <div class="notes">
+        <h2>Note utili</h2>
+        <ul>
+            <li>
+                Prima di vendere, verificare che l'operatore sia regolarmente iscritto
+                al registro <strong>OAM</strong> (Organismo degli Agenti e dei Mediatori) consultando
+                <a href="https://www.organismo-am.it/elenchi-registri/compro_oro" target="_blank" rel="noopener">
+                l'elenco ufficiale dei compro oro</a>.
+            </li>
+            <li>
+                Livelli indicativi di commissione:
+                <strong>bassa</strong> 5 &ndash; 10%,
+                <strong>media</strong> 15 &ndash; 25%,
+                <strong>alta</strong> &gt; 30%.
+            </li>
+            <li>
+                Per quantitativi superiori a <strong>100 g</strong> si puo generalmente
+                ottenere una riduzione della commissione applicata.
+            </li>
+            <li>
+                L'offerta piu vantaggiosa si ottiene di norma con la
+                <strong>ri&ndash;alienazione diretta</strong>, ovvero la vendita
+                senza passare per intermediari.
+            </li>
+            <li>
+                La cessione di <strong>oro usato (es: gioelli)</strong> da parte di
+                privati <strong>non e soggetta a tassazione</strong>.
+            </li>
+            <li>
+                Documenti richiesti: carta d'identita, codice fiscale, IBAN.
+            </li>
+        </ul>
+    </div>
+
+    <div class="footer">
+        <a href="https://github.com/fvaleri/gold/actions/workflows/quote.yml" target="_blank" rel="noopener">
+            Aggiorna quotazioni</a>
+    </div>
+
+    <!-- =======================================
+         JAVASCRIPT
+         ======================================= -->
+    <script>
+    /* -----------------------------------------
+       CONFIGURATION
+       (edit the main parameters here)
+       ----------------------------------------- */
+
+    // Swissquote: XAU/EUR spot quote updated via GitHub Actions
+    var API_URL = "./quote.json?t=" + Date.now();
+
+    // Grams in a troy ounce
+    var GRAMS_PER_OUNCE = 31.1035;
+
+    // Fetch timeout in milliseconds
+    var FETCH_TIMEOUT = 10000;
+
+    /* -----------------------------------------
+       DOM ELEMENT REFERENCES
+       ----------------------------------------- */
+
+    var elQuote24    = document.getElementById("quote24");
+    var elKarat      = document.getElementById("karat");
+    var elTotalG     = document.getElementById("totalG");
+    var elPayout     = document.getElementById("payout");
+    var elResults    = document.getElementById("results");
+    var elValG       = document.getElementById("valG");
+    var elOfferG     = document.getElementById("offerG");
+    var elComm       = document.getElementById("commission");
+    var elReal       = document.getElementById("real");
+    var elLoss       = document.getElementById("loss");
+
+    /* -----------------------------------------
+       FETCH GOLD QUOTE
+       Swissquote XAU/EUR (spot price in EUR
+       per troy ounce, converted to EUR/g).
+       ----------------------------------------- */
+
+    async function fetchQuote() {
+        try {
+            var controller = new AbortController();
+            var timer = setTimeout(function() { controller.abort(); }, FETCH_TIMEOUT);
+
+            var resp = await fetch(API_URL, { signal: controller.signal });
+            clearTimeout(timer);
+            if (!resp.ok) throw new Error("HTTP " + resp.status);
+
+            var data = await resp.json();
+            var ouncePrice = data[0].spreadProfilePrices[0].bid;
+            var price = ouncePrice / GRAMS_PER_OUNCE;
+
+            elQuote24.value = fmtNumber(price);
+            calculate();
+        } catch (e) {
+            // Silent failure: the user can enter the quote manually
+        }
+    }
+
+    /* -----------------------------------------
+       MAIN CALCULATIONS
+       Recomputes all results every time
+       an input changes.
+
+       Formulas:
+         factor   = karat / 24
+         valG     = quote24 * factor
+         offerG   = payout / totalG
+         ratio    = offerG / valG
+         comm%    = (1 - ratio) * 100
+         real     = valG * totalG
+         loss     = real - payout
+       ----------------------------------------- */
+
+    function calculate() {
+        var quote24 = parseNumber(elQuote24.value);
+        var karat   = parseInt(elKarat.value);
+        var totalG  = parseNumber(elTotalG.value);
+        var payout  = parseNumber(elPayout.value);
+        var factor  = karat / 24;
+
+        if (!quote24 || quote24 <= 0) {
+            return;
+        }
+
+        var valG = quote24 * factor;
+        elValG.textContent = fmtNumber(valG) + " EUR/g";
+
+        if (!totalG || totalG <= 0) {
+            elReal.textContent      = "\u2013";
+            elOfferG.textContent = "\u2013";
+            elComm.textContent        = "\u2013";
+            elLoss.textContent        = "\u2013";
+            return;
+        }
+
+        var real = valG * totalG;
+        elReal.textContent = fmtEuro(real);
+
+        if (!payout || payout <= 0) {
+            elOfferG.textContent = "\u2013";
+            elComm.textContent        = "\u2013";
+            elLoss.textContent        = "\u2013";
+            return;
+        }
+
+        var offerG = payout / totalG;
+        elOfferG.textContent = fmtNumber(offerG) + " EUR/g";
+
+        var ratio = offerG / valG;
+        var commission = (1 - ratio) * 100;
+        elComm.textContent = commission.toFixed(0) + " %";
+
+        var loss = real - payout;
+        elLoss.textContent = "\u2212" + fmtEuro(loss);
+    }
+
+    /* -----------------------------------------
+       FORMATTING
+       ----------------------------------------- */
+
+    // Parses Italian input (comma decimal separator) into a number
+    function parseNumber(str) {
+        if (!str) return NaN;
+        return parseFloat(str.replace(",", "."));
+    }
+
+    // Formats a number with 2 decimals (Italian format)
+    function fmtNumber(n) {
+        var str = Math.abs(n).toFixed(2);
+        var parts = str.split(".");
+        parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+        return parts.join(",");
+    }
+
+    // Formats an amount in euros (Italian format)
+    function fmtEuro(n) {
+        var str = Math.abs(n).toFixed(2);
+        var parts = str.split(".");
+        parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+        return parts.join(",") + " \u20AC";
+    }
+
+    /* -----------------------------------------
+       EVENT LISTENERS & INITIALIZATION
+       ----------------------------------------- */
+
+    elQuote24.addEventListener("input", calculate);
+    elKarat.addEventListener("change", calculate);
+    elTotalG.addEventListener("input", calculate);
+    elPayout.addEventListener("input", calculate);
+
+    fetchQuote();
+    </script>
+</body>
+</html>
