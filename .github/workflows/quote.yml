@@ -3,7 +3,6 @@ name: Update gold quote
 on:
   schedule:
     - cron: '0 * * * *'
-      timezone: 'Europe/Rome'
   workflow_dispatch: # Allows manual trigger from the Actions tab
 
 permissions:
